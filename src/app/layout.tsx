@@ -10,9 +10,8 @@ import { Suspense } from "react";
 const quicksand = Quicksand({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "FEP Dogs App",
-  description:
-    "Explora cientos de fotos de perros por razas y categorías, descubre imágenes aleatorias y guarda tus favoritas."
+  title: "Movies App",
+  description: "Descubre la peliculas trending topic del momento"
 };
 
 export default function RootLayout({
@@ -21,15 +20,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className="bg-slate-950 text-white">
       <body className={`${quicksand.className} flex min-h-screen flex-col text-foreground antialiased`}>
         <Providers>
           <Suspense
             fallback={
-              <nav className="bg-lime-800" aria-hidden="true">
+              <nav aria-hidden="true">
                 <div className="container flex min-h-20 items-center justify-between ">
-                  <span className="px-3 py-6 text-lime-100">FEP Dogs App</span>
-                  <div className="mr-2 h-10 w-10 rounded-full bg-lime-700" />
+                  <span className="px-3 py-6 text-white">FEP Movies App</span>
+                  <div className="mr-2 h-10 w-10 rounded-full " />
                 </div>
               </nav>
             }

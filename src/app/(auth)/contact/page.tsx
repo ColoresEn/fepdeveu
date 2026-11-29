@@ -5,7 +5,6 @@ import { createContactAction } from "@/actions/contact-action";
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -51,20 +50,20 @@ const AddContactForm = () => {
   };
 
   return (
-    <div className="mx-auto w-[calc(100%-2rem)] max-w-2xl rounded-2xl px-6 py-6 font-bold shadow-input
-     bg-gradient-to-br from-lime-900  via-lime-600 to-emerald-600 border border-[hsl(71,77%,58%)] ">
-      
-      <h3 className="text-2xl mx-auto m-4">Send a message</h3>
+    <main className="auth-page">
+      <section className="auth-panel bg-white/5 backdrop-blur-sm">
+      <h1>Send a message</h1>
+      <p className="auth-description">Tell us what you found, or what we can improve.</p>
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="auth-form">
           <FormField
             control={form.control}
             name="postername"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Nombre</FormLabel>
+                <FormLabel>Name</FormLabel>
                 <FormControl>
-                  <Input placeholder="Tu nombre" {...field} />
+                  <Input placeholder="Your name" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -77,7 +76,7 @@ const AddContactForm = () => {
               <FormItem>
                 <FormLabel>Email</FormLabel>
                 <FormControl>
-                  <Input placeholder="Tu email" {...field} />
+                  <Input placeholder="Your email" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -88,9 +87,9 @@ const AddContactForm = () => {
             name="topic"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Asunto</FormLabel>
+                <FormLabel>Topic</FormLabel>
                 <FormControl>
-                  <Input placeholder="Asunto del mensaje" {...field} />
+                  <Input placeholder="Go to gym" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -101,10 +100,10 @@ const AddContactForm = () => {
             name="message"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Mensaje</FormLabel>
+                <FormLabel>Message</FormLabel>
                 <FormControl>
                   <Textarea
-                    placeholder="Cuéntanos sobre tu mensaje"
+                    placeholder="Tell us  about"
                     className="resize-none"
                     {...field}
                   />
@@ -114,8 +113,8 @@ const AddContactForm = () => {
               </FormItem>
             )}
           />
-           <div className="flex justify-end text-left p-4 ">
-          <Button type="submit" className="rounded-full border border-lime-500 px-4 py-2 text-sm font-medium text-slate-700 transition hover:border-lime-400 hover:bg-lime-700 hover:text-white focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2" disabled={loading}>
+           <div className="flex justify-end text-left">
+           <Button type="submit"  className=" bg-yellow-500 text-black hover:bg-yellow-400" disabled={loading}>
             {loading ? (
               <>
                 <Spinner /> Loading...
@@ -127,7 +126,8 @@ const AddContactForm = () => {
           </div>
         </form>
       </Form>
-    </div>
+      </section>
+    </main>
   );
 };
 

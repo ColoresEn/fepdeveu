@@ -4,11 +4,11 @@ import { siteConfig } from "@/config/site";
 import { FiGithub, FiLinkedin, FiTwitter ,   FiMail} from "react-icons/fi";
 import { Suspense } from "react";
 export default function Footer() {
-
+ 
   return (
-    <footer className="bg-background/60 text-center backdrop-blur-sm">
-      <div className="mx-auto w-full max-w-6xl flex-col gap-3 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
-
+    <footer className=" text-center backdrop-blur-sm">
+      <div className="mx-auto w-full max-w-6xl flex-col gap-3 px-4 py-8 text-sm text-white sm:flex-row sm:items-center sm:justify-between sm:px-6">
+       
 
             <div className="m-4 flex justify-center space-x-6">
           {siteConfig.socialLinks.github && (
@@ -56,10 +56,10 @@ export default function Footer() {
           )}
         </div>
                 <nav aria-label="Legal" className="flex-wrap items-center   gap-x-4 gap-y-3 justify-center sm:flex">
-          <Link href="/privacy-policy" className="transition-colors hover:text-foreground ">
+          <Link href="/proteccion-datos/privacy-policy" className="transition-colors hover:text-foreground ">
             Política de privacidad
           </Link>
-          <Link href="/terms-of-service" className="transition-colors hover:text-foreground">
+          <Link href="/proteccion-datos/aviso-legal" className="transition-colors hover:text-foreground">
             Aviso legal
           </Link>
         </nav>
@@ -67,7 +67,7 @@ export default function Footer() {
                <p className="text-sm   m-3">
             © <Suspense fallback="----"><CopyrightYear /></Suspense> All rights reserved{" "}
           </p>
-
+       
      </div>
       </div>
     </footer>

@@ -5,21 +5,13 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { loginAction } from "@/actions/auth-action";
-import { Button } from "@/components/ui/button";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import Link from "next/link";
-/* import ButtonSocial from "./button-social";
-import { FaGithub, FaGoogle } from "react-icons/fa6"; */
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Film } from "lucide-react";
 
 interface FormLoginProps {
   OAuthAccountNotLinked: boolean;
@@ -32,13 +24,10 @@ const FormLogin = ({ OAuthAccountNotLinked }: FormLoginProps) => {
 
   const form = useForm<z.infer<typeof loginSchema>>({
     resolver: zodResolver(loginSchema),
-    defaultValues: {
-      email: "",
-      password: "",
-    },
+    defaultValues: { email: "", password: "" },
   });
 
-  async function onSubmit(values: z.infer<typeof loginSchema>) {
+  function onSubmit(values: z.infer<typeof loginSchema>) {
     setError(null);
     startTransition(async () => {
       const response = await loginAction(values);
@@ -52,77 +41,88 @@ const FormLogin = ({ OAuthAccountNotLinked }: FormLoginProps) => {
   }
 
   return (
-    <div
-      className="mx-auto w-[calc(100%-2rem)] max-w-xl rounded-2xl px-6 py-6 font-bold shadow-input
-    bg-gradient-to-br from-lime-900  via-lime-600 to-emerald-600 border border-[hsl(71,77%,58%)]  "
-    >
-      <h3 className="text-2xl mx-auto m-4">Iniciar sesión</h3>
+    <main className=" flex items-center justify-center auth-panel bg-white/5 backdrop-blur-sm px-4">
+      <div className="w-full max-w-md">
+        <div className="mb-8 text-center">
+          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-yellow-500/10">
+            <Film className="h-8 w-8 text-yellow-400" />
+          </div>
+          <h1 className="text-3xl font-bold text-white">Welcome back</h1>
+          <p className="mt-2 text-zinc-400">
+            Sign in to explore millions of movies
+          </p>
+        </div>
 
-      {OAuthAccountNotLinked && (
-        <p className="text-center text-red-500 mb-5 text-sm">
-                La cuenta ya está vinculada a otro proveedor. Por favor usa el
-                proveedor correcto para iniciar sesión.
-        </p>
-      )}
-      <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-          <FormField
-            control={form.control}
-            name="email"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Email</FormLabel>
-                <FormControl>
-                  <Input placeholder="email" type="email" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
+        <div className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/50 p-8">
+          {OAuthAccountNotLinked && (
+            <div className="mb-6 rounded-lg bg-red-500/10 border border-red-500/20 p-4">
+              <p className="text-sm text-red-400" role="alert">
+                Sign in with the account you originally used to confirm your identity.
+              </p>
+            </div>
+          )}
+
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            <div className="space-y-2">
+              <Label htmlFor="login-email" className="text-white">Email</Label>
+              <Input
+                id="login-email"
+                type="email"
+                autoComplete="email"
+                placeholder="you@example.com"
+                className="bg-zinc-800 border-zinc-700 text-white placeholder:text-zinc-500 focus:border-yellow-500 focus:ring-yellow-500"
+                aria-invalid={Boolean(form.formState.errors.email)}
+                {...form.register("email")}
+              />
+              {form.formState.errors.email && (
+                <p className="text-sm text-red-400">{form.formState.errors.email.message}</p>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="login-password" className="text-white">Password</Label>
+              <Input
+                id="login-password"
+                type="password"
+                autoComplete="current-password"
+                placeholder="Your password"
+                className="bg-zinc-800 border-zinc-700 text-white placeholder:text-zinc-500 focus:border-yellow-500 focus:ring-yellow-500"
+                aria-invalid={Boolean(form.formState.errors.password)}
+                {...form.register("password")}
+              />
+              {form.formState.errors.password && (
+                <p className="text-sm text-red-400">{form.formState.errors.password.message}</p>
+              )}
+            </div>
+
+            {error && (
+              <div className="rounded-lg bg-red-500/10 border border-red-500/20 p-4">
+                <p className="text-sm text-red-400" role="alert">{error}</p>
+              </div>
             )}
-          />
-          <FormField
-            control={form.control}
-            name="password"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Contraseña</FormLabel>
-                <FormControl>
-                  <Input placeholder="Contraseña" type="password" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          {error && <FormMessage>{error}</FormMessage>}
-          <div className=" flex justify-around items-end  ">
-            <label className="text-sm block font-semibold  text-zinc-900">
-              ¿No tienes una cuenta?{" "}
-            </label>
-            <Link
-              className="text-sm block font-semibold  text-red-800 hover:underline hover:text-blue-600"
-              href="/register"
+
+            <div className="flex items-center justify-between text-sm">
+              <span className="text-zinc-400">New here?</span>
+              <Link
+                href="/register"
+                className="font-semibold text-yellow-400 hover:text-yellow-300 transition-colors"
+              >
+                Create an account
+              </Link>
+            </div>
+
+            <Button
+              type="submit"
+              disabled={isPending}
+              className="w-full bg-yellow-500 text-black hover:bg-yellow-400"
             >
-              Registrate
-            </Link>
-          </div>
-          <div className="flex justify-end text-left p-4 ">
-            <Button type="submit" disabled={isPending} className="rounded-full border border-lime-500 px-4 py-2 text-sm font-medium text-slate-700 transition hover:border-lime-400 hover:bg-lime-700 hover:text-white focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2">
-              Enviar
+              {isPending ? "Signing in..." : "Sign in"}
             </Button>
-          </div>
-        </form>
-      </Form>
-      {/*  <div className="mt-5 space-y-4 mb-4">
-        <ButtonSocial provider="github">
-          <FaGithub className="mr-2 h-4 w-4" />
-          <span>Sign in with Github</span>
-        </ButtonSocial>
-        {'  '}
-        <ButtonSocial provider="google">
-          <FaGoogle className="mr-2 h-4 w-4" />
-          <span>Sign in with Google</span>
-        </ButtonSocial>
-      </div> */}
-    </div>
+          </form>
+        </div>
+      </div>
+    </main>
   );
 };
+
 export default FormLogin;

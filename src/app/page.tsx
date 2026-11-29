@@ -1,265 +1,266 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import {
+  Clapperboard,
+  ListEnd,
+  Search,
+  UserRound,
+  UserRoundPlus,
+  MessageCircle,
+  Film,
+  Star,
   ArrowRight,
-  Dog,
-  Heart,
-  Images,
-  LayoutGrid,
-  PawPrint,
-  Sparkles,
 } from "lucide-react";
-import RandomCard from "@/components/RandomCard";
-import { api } from "@/lib/axios";
-import { ImageB } from "@/types/Image.interface";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import MovieCard from "@/components/movies/MovieCard";
+import GenreItem from "@/components/movies/GenreItem";
+import { Movie, Genre } from "@/types/Movie.interface";
+import { loadTrendingMoviesPreview, loadGenresPreview } from "@/actions/movies";
+import { useEffect, useState } from "react";
 
-async function loadImages() {
-  try {
-    const { data } = await api.get<ImageB[]>("/images/search?limit=1");
-    return data;
-  } catch (error) {
-    console.log(error);
-  }
-}
-
-function getRandomImage(imagesArray: ImageB[]) {
-  const randomIndex = Math.floor(Math.random() * imagesArray.length);
-  return imagesArray[randomIndex];
-}
-
-const features = [
+const sections = [
   {
-    icon: Dog,
-    title: "Explora las razas",
+    href: "/movies",
+    icon: Clapperboard,
+    title: "Trends",
     description:
-      "Cientos de fotos de perros de distintas razas: descubre su historia y sus características únicas.",
-    href: "/breeds",
-    cta: "Ver razas",
+      "Las películas más populares del momento, actualizadas cada día desde la API de TMDB.",
   },
   {
-    icon: LayoutGrid,
-    title: "Navega por categorías",
-    description:
-      "Imágenes organizadas por categorías para que encuentres rápido el tipo de perro que te gusta.",
     href: "/categories",
-    cta: "Ver categorías",
+    icon: ListEnd,
+    title: "Categories",
+    description:
+      "Explora el catálogo por géneros: acción, comedia, terror, ciencia ficción y muchos más.",
   },
   {
-    icon: PawPrint,
-    title: "Sorpréndete al azar",
+    href: "/search",
+    icon: Search,
+    title: "Search",
     description:
-      "Una foto aleatoria en cada visita: la forma más divertida de conocer caras nuevas.",
-    href: "/random",
-    cta: "Sorpréndeme",
+      "Busca cualquier película por título y accede directamente a su ficha completa.",
   },
   {
-    icon: Heart,
-    title: "Guarda tus favoritos",
+    href: "/login",
+    icon: UserRound,
+    title: "Sign In",
     description:
-      "Marca tus fotos preferidas para volver a ellas y enseñárselas a tu familia y amigos.",
-    href: "/favourites",
-    cta: "Ver favoritos",
+      "Inicia sesión con tu cuenta o mediante Google / GitHub para una experiencia personalizada.",
+  },
+  {
+    href: "/register",
+    icon: UserRoundPlus,
+    title: "Sign Up",
+    description:
+      "Crea tu cuenta gratuita en segundos y empieza a explorar millones de películas.",
+  },
+  {
+    href: "/contact",
+    icon: MessageCircle,
+    title: "Contact",
+    description:
+      "¿Dudas o sugerencias? Envíanos un mensaje y te responderemos lo antes posible.",
   },
 ];
 
-const stats = [
-  { value: "+170", label: "razas de perros" },
-  { value: "Miles", label: "de fotos disponibles" },
-  { value: "100%", label: "gratis para ti" },
-];
+export default function HomePage() {
+  const [movies, setMovies] = useState<Movie[]>([]);
+  const [genres, setGenres] = useState<Genre[]>([]);
+  const [loading, setLoading] = useState(true);
 
-function HomePage() {
-  const [randomImg, setRandomImage] = useState<ImageB | null>(null);
   useEffect(() => {
-    async function fetchRandomImage() {
-      const images: ImageB[] | undefined = (await loadImages()) ?? [];
-      if (images?.length !== 0) {
-        const randomImg = getRandomImage(images);
-        setRandomImage(randomImg);
+    const loadData = async () => {
+      try {
+        const [moviesData, genresData] = await Promise.all([
+          loadTrendingMoviesPreview(),
+          loadGenresPreview()
+        ]);
+        setMovies(moviesData || []);
+        setGenres(genresData || []);
+      } catch (error) {
+        console.error('Failed to load data:', error);
+      } finally {
+        setLoading(false);
       }
-    }
-
-    fetchRandomImage();
+    };
+    loadData();
   }, []);
 
+  if (loading) {
+    return (
+      <main className="min-h-screen bg-slate-950">
+        <div className="flex h-screen items-center justify-center">
+          <div className="text-slate-400">Loading...</div>
+        </div>
+      </main>
+    );
+  }
+
   return (
-    <main className="bg-lime-50 ">
-      <section className="relative overflow-hidden bg-gradient-to-br from-lime-900  via-lime-600 to-emerald-600 text-black p-8">
-        <div className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-white/10 blur-2xl" />
-        <div className="pointer-events-none absolute -bottom-32 -left-16 h-80 w-80 rounded-full bg-emerald-300/20 blur-3xl" />
-
-        <div className="container relative grid items-center gap-12 py-16 lg:grid-cols-2 lg:py-24">
-          <div className="space-y-6">
-            <Badge
-              variant="secondary"
-              className="gap-2 border border-lime-900 bg-white/15 px-4 py-1.5 text-sm text-black hover:text-lime-300 hover:bg-black/20 backdrop-blur"
-            >
-              <Sparkles className="h-4 w-4" />
-              Con datos de The Dog API
-            </Badge>
-
-            <h1 className="text-4xl font-bold leading-tight tracking-tight sm:text-5xl lg:text-6xl text-black"> 
-              Descubre el maravilloso mundo de los perros
+    <main className="min-h-screen ">
+      {/* Hero */}
+      <section className="relative overflow-hidden border-b border-slate-800 bg-gradient-to-b from-slate-900/50 to-slate-950">
+        <div className="absolute inset-0 bg-[url('/img/pnglogoxs.fw.png')] bg-cover bg-center opacity-5 blur-3xl" />
+        <div className="relative mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-3xl text-center">
+            <h1 className="text-4xl font-bold tracking-tight text-white sm:text-5xl md:text-6xl lg:text-7xl">
+              Millones de películas para explorar
             </h1>
-
-            <p className="max-w-xl text-lg leading-relaxed text-black">
-              Somos apasionados de estos increíbles compañeros y hemos creado
-              esta app como tributo a ellos. Explora cientos de fotos de razas
-              de todo el mundo, aprende sobre su historia y guarda tus imágenes
-              favoritas para enseñárselas a quien quieras.
+            <p className="mt-6 text-lg text-slate-400 sm:text-xl">
+              Descubre las películas{" "}
+              <span className="text-yellow-400">trending topic</span> del momento con
+              información completa: título, overview, popularidad, presupuesto, fecha de
+              estreno, votos, idioma original, género y películas relacionadas.
             </p>
-
-            <div className="flex flex-wrap items-center gap-4 pt-2">
-              <Button
-                
-                size="lg"
-                className="border border-lime-900 bg-transparent hover:text-lime-300 px-4 py-1.5 text-sm text-black hover:bg-black/20 backdrop-blur"
-              >
-                <Link href="/breeds">
-                  Explorar razas
-                  <ArrowRight className="ml-2 h-4 w-4" />
-                </Link>
-              </Button>
-              <Button
-                
-                size="lg"
-                variant="outline"
-                className="border-white/60 bg-transparent text-black hover:text-lime-300 hover:bg-black/20 hover:text-black"
-              >
-                <Link href="/register">Crear cuenta gratis</Link>
-              </Button>
+            <div className="mt-10 flex justify-center gap-4">
+              <Link href="/search">
+                <Button
+                  size="lg"
+                  className="bg-yellow-500 text-black hover:bg-yellow-400"
+                >
+                  <Search className="mr-2 h-5 w-5" />
+                  Buscar una película
+                </Button>
+              </Link>
+              <Link href="/movies">
+                <Button size="lg" variant="outline" className="border-slate-700 text-white hover:bg-slate-800">
+                  <Film className="mr-2 h-5 w-5" />
+                  Ver tendencias
+                </Button>
+              </Link>
             </div>
-
-            <dl className="flex flex-wrap gap-x-10 gap-y-4 pt-6">
-              {stats.map((stat) => (
-                <div key={stat.label}>
-                  <dt className="sr-only">{stat.label}</dt>
-                  <dd className="text-3xl font-bold text-black">
-                    {stat.value}
-                  </dd>
-                  <dd className="text-sm text-black">{stat.label}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-
-                   <div className="relative mx-auto w-full  ">
-                     <div className="  absolute -inset-3 rotate-3 rounded-[2rem] border border-white/20 bg-white/10 backdrop-blur-sm items-center " />
-                     <div className="relative  rounded-[1.75rem] bg-lime-300  text-stone-900 shadow-2xl">
-                       <p className="px-4 py-4 flex items-center gap-2 text-sm font-semibold uppercase tracking-wide ">
-                         <PawPrint className="h-4 w-4" />
-                         Foto destacada de hoy
-                       </p>
-                       {randomImg ? (
-                         <RandomCard image={randomImg} />
-                       ) : (
-                         <div className="flex h-80 w-full animate-pulse flex-col items-center justify-center gap-3 rounded-xl bg-stone-100 text-stone-400">
-                           <Dog className="h-10 w-10" />
-                           Buscando un peludo…
-                         </div>
-                       )}
-                     </div>
           </div>
         </div>
       </section>
 
-      <section id="features" className="bg-lime-300">
-        <div className="container mx-auto py-16 lg:py-24 lg:py-24">
-          <div className="mx-auto mb-12 max-w-2xl text-center ">
-            <h2 className="text-3xl font-bold tracking-tight text-stone-900 sm:text-4xl">
-              Todo lo que buscas en un solo lugar
+      {/* Trending preview */}
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between mb-8">
+          <div>
+            <h2 className="text-2xl font-bold text-white sm:text-3xl">
+              Tendencias de hoy
             </h2>
-            <p className="mt-4 text-lg text-stone-800">
-              Gracias por elegirnos para explorar el mundo de los perros: estas
-              son las secciones que preparamos para ti.
+            <p className="mt-2 text-slate-400">
+              Las películas más populares del momento
             </p>
           </div>
+          <Link
+            href="/movies"
+            className="hidden sm:inline-flex items-center gap-2 text-sm font-semibold text-yellow-400 hover:text-yellow-300 transition-colors"
+          >
+            Ver todas <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+          {movies?.slice(0, 5).map(
+            (movie) => movie && <MovieCard movie={movie} key={movie.id} index={movie.id} />
+          )}
+        </div>
+        <div className="mt-6 sm:hidden">
+          <Link
+            href="/movies"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-yellow-400 hover:text-yellow-300 transition-colors"
+          >
+            Ver todas <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+      </section>
 
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4 px-4">
-            {features.map((feature) => (
-              <Card
-                key={feature.title}
-                className="group border border-lime-900 shadow-md transition-all duration-200 hover:-translate-y-1 hover:border-lime-600 hover:shadow-lg hover:bg-lime-400 bg-lime-300 hover:backdrop-blur-sm"
-              >
-                <CardContent className="flex h-full flex-col gap-4 p-6">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-xl border border-lime-900 bg-lime-700 px-4 py-1.5 text-sm text-lime-300 hover:text-lime-900 hover:bg-black/20 backdrop-blur ">
-                    <feature.icon className="h-6 w-6" />
-                  </span>
-                  <h3 className="text-lg font-semibold text-stone-900">
-                    {feature.title}
+      {/* Genres preview */}
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between mb-8">
+          <div>
+            <h2 className="text-2xl font-bold text-white sm:text-3xl">
+              Films by Genres
+            </h2>
+            <p className="mt-2 text-slate-400">
+              Explora películas por tu género favorito
+            </p>
+          </div>
+          <Link
+            href="/categories"
+            className="hidden sm:inline-flex items-center gap-2 text-sm font-semibold text-yellow-400 hover:text-yellow-300 transition-colors"
+          >
+            Ver todos <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+          {genres?.slice(0, 10).map((genre) => (
+            <GenreItem genre={genre} key={genre.id} />
+          ))}
+        </div>
+        <div className="mt-6 sm:hidden">
+          <Link
+            href="/categories"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-yellow-400 hover:text-yellow-300 transition-colors"
+          >
+            Ver todos <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+      </section>
+
+      {/* All site sections */}
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        <div className="mb-8">
+          <h2 className="text-2xl font-bold text-white sm:text-3xl">
+            Descubre toda la web
+          </h2>
+          <p className="mt-2 text-slate-400">
+            Cada apartado de la aplicación, en un solo lugar.
+          </p>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {sections.map((section) => (
+            <Link key={section.href} href={section.href}>
+              <div className="group relative overflow-hidden rounded-xl border border-slate-800 bg-slate-900/50 p-6 transition-all duration-300 hover:border-slate-700 hover:bg-slate-900 hover:shadow-xl hover:shadow-black/20">
+                <div className="relative z-10">
+                  <section.icon className="mb-4 h-8 w-8 text-yellow-400 transition-transform duration-300 group-hover:scale-110" />
+                  <h3 className="text-lg font-semibold text-white group-hover:text-yellow-400 transition-colors">
+                    {section.title}
                   </h3>
-                  <p className="flex-1 text-sm leading-relaxed text-stone-800">
-                    {feature.description}
+                  <p className="mt-2 text-sm text-slate-400 line-clamp-2">
+                    {section.description}
                   </p>
-                  <Link
-                    href={feature.href}
-                    className="inline-flex items-center gap-1 text-sm font-semibold text-lime-900  transition-colors hover:text-lime-900"
-                  >
-                    {feature.cta}
-                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                  </Link>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="bg-lime-300">
-        <div className="container mx-auto flex flex-col items-center justify-between gap-2 py-5 px-4 text-center lg:flex-row lg:justify-between lg:text-left">
-          <div className="space-y-2">
-            <h2 className="text-2xl font-bold text-stone-900 sm:text-3xl">
-              ¿Tienes una foto especial de tu peludo?
-            </h2>
-            <p className="text-stone-800">
-              Súbelas a la galería y comparte esa sonrisa con toda la
-              comunidad.
-            </p>
-          </div>
-          <Button  size="lg" className="bg-lime-800 text-lime-200 hover:bg-lime-400 hover:text-lime-900 object-containborder border-lime-900 px-4 py-8 text-sm hover:backdrop-blur">
-            <Link href="/uploadDogs">
-             <Images className="mx-auto h-7 w-7" />
-              Subir mi foto
+                </div>
+                <div className="absolute inset-0 bg-gradient-to-br from-yellow-500/5 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+              </div>
             </Link>
-          </Button>
+          ))}
         </div>
       </section>
 
-      <section className="bg-lime-300 py-16 lg:py-24">
-        <div className="container mx-auto">
-          <div className="bg-gradient-to-br from-lime-900  via-lime-600 to-emerald-600 px-8 py-14 text-center text-black shadow-xl">
-            <h2 className="text-3xl font-bold tracking-tight sm:text-4xl ">
-              ¿Listo para encontrar a tu nuevo favorito?
-            </h2>
-            <p className="mx-auto mt-4 max-w-2xl text-lg ">
-              Crea tu cuenta gratuita y empieza a guardar todas las fotos que te
-              hagan sonreír tanto como a nosotros.
-            </p>
-            <div className="mt-8 flex flex-wrap justify-center gap-4">
-              <Button
-                size="lg"
-                className="border border-lime-900 hover:text-lime-300 bg-transparent px-4 py-1.5 text-sm text-black hover:bg-black/20 backdrop-blur"
-              >
-                <Link href="/register">Registrarme ahora</Link>
-              </Button>
-              <Button
-                size="lg"
-                variant="outline"
-                className="border border-lime-900 hover:text-lime-300 bg-transparent px-4 py-1.5 text-sm text-black hover:bg-black/20 backdrop-blur"
-              >
-                <Link href="/login">Ya tengo cuenta</Link>
-              </Button>
+      {/* About TMDB */}
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        <div className="overflow-hidden rounded-xl border border-slate-800 bg-slate-900/50 p-8">
+          <div className="flex flex-col md:flex-row items-center gap-8">
+            <div className="flex-shrink-0">
+              <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-yellow-500/10">
+                <Film className="h-10 w-10 text-yellow-400" />
+              </div>
             </div>
+            <div className="flex-1 text-center md:text-left">
+              <h3 className="text-xl font-bold text-white">Powered by TMDB</h3>
+              <p className="mt-2 text-sm text-slate-400">
+                Esta aplicación usa la API pública{" "}
+                <span className="text-slate-300">&ldquo;api.themoviedb.org&rdquo;</span> para obtener la información de cada
+                película y sus pósters. Desde ahí puedes navegar por el catálogo y explorar sus
+                características.
+              </p>
+              <div className="mt-4 flex items-center justify-center gap-2 md:justify-start">
+                <Star className="h-4 w-4 text-yellow-400 fill-yellow-400" />
+                <span className="text-sm text-slate-300">Puntuación media de los usuarios en cada ficha</span>
+              </div>
+            </div>
+            <Link href="/search" className="flex-shrink-0">
+              <Button className="bg-yellow-500 text-black hover:bg-yellow-400">
+                <Search className="mr-2 h-4 w-4" />
+                Buscar
+              </Button>
+            </Link>
           </div>
         </div>
       </section>
     </main>
   );
 }
-
-export default HomePage;

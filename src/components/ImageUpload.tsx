@@ -1,4 +1,6 @@
-import React, { useCallback } from 'react';
+"use client";
+
+import React, { useCallback, useState } from 'react';
 import { CldUploadWidget } from 'next-cloudinary';
 import Image from 'next/image';
 import { TbPhotoPlus } from 'react-icons/tb';
@@ -14,11 +16,23 @@ interface ImageUploadProps {
 }
 
 const ImageUpload: React.FC<ImageUploadProps> = ({ onChange, value }) => {
-console.log('value', value)
-  // Maneja la carga exitosa de la imagen
+  const [mounted, setMounted] = useState(false);
+
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!mounted) {
+    return (
+      <div className="relative cursor-pointer hover:opacity-70 border-dashed border-2 flex flex-col justify-center items-center h-[300px] max-w-sm">
+        <TbPhotoPlus />
+        <div className="text-lg">Pulse para subir la imagen</div>
+      </div>
+    );
+  }
+
   const handleUpload = useCallback(
     (result: any) => {
-      console.log('result.info.secure_url',result.info.secure_url)
       onChange(result.info.secure_url);
     },
     [onChange]
@@ -26,10 +40,9 @@ console.log('value', value)
 
   return (
     <CldUploadWidget
-      uploadPreset="ajukal8h"
+      uploadPreset='ajukal8h'
       options={{ maxFiles: 1 }}
-     
-      onSuccess={handleUpload} // Uso de onSuccess también por compatibilidad con la biblioteca actual
+      onSuccess={handleUpload}
     >
       {({ open }) => {
         return (
@@ -42,7 +55,7 @@ console.log('value', value)
 
             {value && (
               <div className="absolute inset-0 w-full h-full">
-                <Image alt="upload" fill style={{ objectFit: 'cover' }} src={value} />
+                <Image alt="upload" sizes="100%" fill style={{ objectFit: 'cover' }} src={value} />
               </div>
             )}
           </div>

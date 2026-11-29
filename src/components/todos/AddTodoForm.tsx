@@ -18,7 +18,11 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { TodoFormValues, todoFormSchema } from "@/schema";
+import {
+  TodoFormInputValues,
+  TodoFormValues,
+  todoFormSchema,
+} from "@/schema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Plus } from "lucide-react";
 import { useState } from "react";
@@ -27,19 +31,17 @@ import Spinner from "@/components/Spinner";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
-import { useToast } from "@/hooks/use-toast";
 
 const AddTodoForm = ({ userId }: { userId: string | null }) => {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
-  const { toast } = useToast();
-  const defaultValues: Partial<TodoFormValues> = {
+  const defaultValues: Partial<TodoFormInputValues> = {
     title: "",
     body: "",
     completed: false,
   };
 
-  const form = useForm<TodoFormValues>({
+  const form = useForm<TodoFormInputValues, unknown, TodoFormValues>({
     resolver: zodResolver(todoFormSchema),
     defaultValues,
     mode: "onChange",
@@ -47,46 +49,32 @@ const AddTodoForm = ({ userId }: { userId: string | null }) => {
 
   const onSubmit = async ({ title, body, completed }: TodoFormValues) => {
     setLoading(true);
-    try {
-      await createTodoAction({ title, body, completed, userId });
-      toast({ description: "Se ha creado la tarea." });
-      form.reset(defaultValues);
-      setOpen(false);
-    } catch {
-      toast({
-        variant: "destructive",
-        description: "No se pudo crear la tarea. Inténtalo de nuevo.",
-      });
-    } finally {
-      setLoading(false);
-    }
+    await createTodoAction({ title, body, completed, userId });
+    setLoading(false);
+    setOpen(false);
   };
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger
-        render={
-          <Button>
-          <Plus size={16} className="mr-2" />
-          Nueva tarea
-          </Button>
-        }
-      />
+      <DialogTrigger render={<Button className="ml-auto flex" />}>
+          <Plus size={14} className="mr-1 " />
+          New Todo
+      </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Nueva tarea</DialogTitle>
+          <DialogTitle>Add a new Todo</DialogTitle>
         </DialogHeader>
         <div className="py-4">
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
               <FormField
                 control={form.control}
                 name="title"
                 render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Título</FormLabel>
+                  <FormItem className="text-black">
+                    <FormLabel>Title</FormLabel>
                     <FormControl>
-                      <Input placeholder="Preparar la reunión" {...field} />
+                      <Input placeholder="Go to gym" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -97,17 +85,17 @@ const AddTodoForm = ({ userId }: { userId: string | null }) => {
                 control={form.control}
                 name="body"
                 render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Descripción</FormLabel>
+                  <FormItem className="text-black">
+                    <FormLabel>Short Description</FormLabel>
                     <FormControl>
                       <Textarea
-                        placeholder="Añade los detalles que necesites"
+                        placeholder="Tell us a little bit about yourself"
                         className="resize-none"
                         {...field}
                       />
                     </FormControl>
-                    <FormDescription>
-                      Añade contexto para recordar qué tienes que hacer.
+                    <FormDescription className="text-white">
+                      You can write a short description about your next todo.
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
@@ -126,22 +114,23 @@ const AddTodoForm = ({ userId }: { userId: string | null }) => {
                           onCheckedChange={field.onChange}
                         />
                       </FormControl>
-                      <FormLabel>Marcar como completada</FormLabel>
+                      <FormLabel className="text-violet-500">Completed</FormLabel>
                     </div>
-                    <FormDescription>
-                      Las tareas nuevas quedan pendientes por defecto.
+                    <FormDescription className="text-white">
+                      Your to-do item will be uncompleted by default unless you
+                      checked it.
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-              <Button type="submit" disabled={loading}>
+              <Button type="submit" className="space-x-2" disabled={loading}>
                 {loading ? (
                   <>
-                    <Spinner /> Guardando…
+                    <Spinner /> Saving
                   </>
                 ) : (
-                  "Crear tarea"
+                  "Save"
                 )}
               </Button>
             </form>
