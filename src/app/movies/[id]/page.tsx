@@ -2,7 +2,11 @@ import { api } from "@/lib/axios";
 import MovieSwiper from "@/components/movies/MovieSwiper";
 import Image from "next/image";
 import { getMovieById, getRelatedMoviesId } from "@/actions/movies";
+import {
+  ArrowLeft,
 
+} from "lucide-react";
+import Link from "next/link";
 async function MovieDetailsPage({ params }: any) {
   const { id } = await params;
 
@@ -27,14 +31,19 @@ async function MovieDetailsPage({ params }: any) {
   ));
 
   return (
-    <div className=" min-h-screen">
+      
+    
+     <div className="min-h-screen bg-slate-950">
+        <Link className="movies-back-link" href="/movies">
+        <span><ArrowLeft aria-hidden="true" /> Back to trends</span>
+      </Link>
       {movie && (
         <div className="row text-zinc-900 ">
-          <div className="flex w-full  md:max-w-2xl md:px-2 lg:max-w-4xl">
-            <div className="relative flex w-full items-center overflow-hidden rounded-md bg-white px-4 pt-5  shadow-2xl sm:px-4  md:p-6 lg:p-8">
+          <div className="flex w-full m-2 md:max-w-2xl md:px-2 lg:max-w-4xl">
+            <div className="relative flex w-full items-center overflow-hidden rounded-md bg-white px-2  shadow-2xl sm:px-2  md:p-4 lg:p-6">
               <div className="flex min-h-full items-stretch justify-center  text-center md:items-center md:px-2 lg:px-4">
                 <div className="grid w-full grid-cols-1 items-start gap-y-8 gap-x-6 sm:grid-cols-12 lg:gap-x-8">
-                  <div className="aspect-w-2 aspect-h-3 overflow-hidden rounded-lg sm:col-span-4 lg:col-span-5 mx-auto border-gray-900 shadow-md shadow-black">
+                  <div className="aspect-w-2 aspect-h-3 overflow-hidden rounded-lg sm:col-span-4 lg:col-span-5 mx-auto border-gray-900 shadow-md shadow-black ">
                     <Image
                       src={`https://image.tmdb.org/t/p/w500${movie.poster_path}`}
                       width="320"
@@ -54,7 +63,7 @@ async function MovieDetailsPage({ params }: any) {
                         {movie.vote_average}
                       </span>
                     </div>
-                    <h5 className="font-bold text-lime-700 sm:pr-12 text-left">
+                    <h5 className="font-bold  sm:pr-12 text-left">
                       {movie.overview}
                     </h5>
                     <br />
@@ -102,6 +111,7 @@ async function MovieDetailsPage({ params }: any) {
         </div>
       )}
     </div>
+   
   );
 }
 
